@@ -10,7 +10,6 @@ export const boardService = {
       .order("created_at", { ascending: false });
 
     if (error) throw error;
-
     return data || [];
   },
 
@@ -25,24 +24,11 @@ export const boardService = {
       .single();
 
     if (error) throw error;
-
     return data;
   },
 };
 
 export const columnService = {
-  //   async getBoards(userId: string): Promise<Board[]> {
-  //     const { data, error } = await supabase
-  //       .from("boards")
-  //       .select("*")
-  //       .eq("user_id", userId)
-  //       .order("created_at", { ascending: false });
-
-  //     if (error) throw error;
-
-  //     return data || [];
-  //   },
-
   async createColumn(
     supabase: SupabaseClient,
     column: Omit<Column, "id" | "created_at">
@@ -54,7 +40,6 @@ export const columnService = {
       .single();
 
     if (error) throw error;
-
     return data;
   },
 };
@@ -69,11 +54,12 @@ export const boardDataService = {
       user_id?: string;
     }
   ) {
-    const board = await boardService.createBoard({
+    // ✅ Pass supabase as the first argument
+    const board = await boardService.createBoard(supabase, {
       title: boardData.title,
       description: boardData.description || null,
       color: boardData.color || "bg-blue-500",
-      user_id: boardData.user_id,
+      user_id: boardData.user_id!,
     });
 
     const defaultColumns = [
@@ -83,9 +69,13 @@ export const boardDataService = {
       { title: "Done", sort_order: 3 },
     ];
 
+    // ✅ Create default columns for this board
     await Promise.all(
       defaultColumns.map((column) =>
-        columnService.createColumn(supabase, { ...column, board_id: board.id })
+        columnService.createColumn(supabase, {
+          ...column,
+          board_id: board.id,
+        })
       )
     );
 

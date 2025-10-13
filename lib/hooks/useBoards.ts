@@ -10,7 +10,7 @@ export default function useBoards() {
   const { user } = useUser();
   const { supabase } = useSupabase();
   const [boards, setBoards] = useState<Board[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
   async function createBoard(boardData: {
@@ -20,17 +20,22 @@ export default function useBoards() {
   }) {
     if (!user) throw new Error("User not found");
 
+    setIsLoading(true);
     try {
       const newBoard = await boardDataService.createBoardWithDefaultColumns(
         supabase!,
         {
           ...boardData,
-          userId: user.id,
+          user_id: user.id,
         }
       );
       setBoards((prevBoards) => [newBoard, ...prevBoards]);
     } catch (error) {
-      setError(err instanceof Error ? err.message : "Failed to create board");
+      setError(
+        error instanceof Error ? error : new Error("Failed to create board")
+      );
+    } finally {
+      setIsLoading(false);
     }
   }
 

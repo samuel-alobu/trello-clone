@@ -2,18 +2,26 @@
 
 import Navbar from "@/components/navbar";
 import { Button } from "@/components/ui/button";
-import { useBoards } from "@/lib/hooks/useBoards";
+import useBoards from "@/lib/hooks/useBoards"; // ✅ no curly braces since it's a default export
 import { useUser } from "@clerk/nextjs";
 import { Plus } from "lucide-react";
 
-// https://fun-starfish-25.clerk.accounts.dev
-
 export default function DashboardPage() {
   const { user } = useUser();
-  const { createBoard } = useBoards();
+  const { createBoard } = useBoards(); // ✅ hook used once at top level
 
   const handleCreateBoard = async () => {
-    const { createBoard } = useBoards();
+    try {
+      await createBoard({
+        title: "New Board",
+        description: "A fresh start!",
+        color: "#60a5fa",
+      });
+      alert("Board created successfully!");
+    } catch (err) {
+      console.error("Failed to create board:", err);
+      alert("Failed to create board. Check console for details.");
+    }
   };
 
   return (
@@ -23,7 +31,7 @@ export default function DashboardPage() {
       <main className="container mx-auto px-4 py-6 sm:py-8">
         <div className="mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
-            Welcome back, {""}{" "}
+            Welcome back,{" "}
             {user?.firstName ?? user?.emailAddresses[0].emailAddress}! 👋
           </h1>
           <p className="text-gray-600">
